@@ -15,10 +15,9 @@ import { useUserRoomCategories, useUserRoomCategoriesTotal } from "@/app/compone
 import { useUserRoom, useUserRoomData, useUserRoomTotal } from "@/app/componets/zustand/room";
 import { useUserID, useUserName, useUserRole } from "@/app/componets/zustand/profile";
 import { useUserLogs, useUserLogsData, useUserLogsTotal } from "@/app/componets/zustand/logs";
-import Dashboard from "@/app/allpages/dashboard/page";
+
 import Inventory from "@/app/allpages/inventory/page";
-import Ticket from "@/app/allpages/ticket/page";
-import Reports from "@/app/allpages/report/page";
+
 import Suppliers from "@/app/allpages/supply/page";
 import Settings from "@/app/allpages/settings/page";
 import { FaTachometerAlt, FaBoxOpen, FaTicketAlt, FaChartLine, FaTruck, FaCog } from 'react-icons/fa';
@@ -30,10 +29,10 @@ import {
     FaCookieBite,
     FaHandHoldingUsd,
 } from 'react-icons/fa';
-import Debt from "@/app/allpages/debt/page";
+
 import Profile from "@/app/allpages/profile/page";
-import Kitchen from "@/app/allpages/kitchen/page";
-import Expenses from "@/app/allpages/expenses/page";
+
+
 import Accommodation from "@/app/allpages/accommodation/page";
 import { useUserReserved, useUserReservedData, useUserReservedTotal } from "@/app/componets/zustand/reserve";
 import { useUserCheckoutList, useUserCheckoutListData, useUserCheckoutListTotal } from "@/app/componets/zustand/checkoutList";
@@ -41,18 +40,17 @@ import { useUserOrders, useUserOrdersData, useUserOrdersTotal } from "@/app/comp
 import { useUserConsumed, useUserConsumedData, useUserConsumedTotal } from "../zustand/consumed";
 import { useUserExpenses, useUserExpensesData, useUserExpensesTotal } from "../zustand/expenses";
 import { useUserExpensesCategories, useUserExpensesCategoriesData, useUserExpensesCategoriesTotal } from "../zustand/expenseCategories";
+import Purchases from "@/app/allpages/purchases/page";
+import { useUserInvoice, useUserInvoiceData, useUserInvoiceTotal } from "../zustand/invoice";
+import { useUserLpo, useUserLpoData, useUserLpoTotal } from "../zustand/lpo";
+import { useUserNotes, useUserNotesData, useUserNotesTotal } from "../zustand/notes";
 
 
 
 const pages = [
-    { name: 'Bar & Restaurant', icon: <FaUtensils /> },
-    { name: 'Accommodation', icon: <FaBed /> },
-    { name: 'Kitchen', icon: <FaCookieBite /> },
+
     { name: 'Store', icon: <FaBoxOpen /> },
-    { name: 'Receipts', icon: <FaReceipt /> },
-    { name: 'Debt', icon: <FaHandHoldingUsd /> },
-    { name: 'Expenses', icon: <FaMoneyBillWave /> },
-    { name: 'Reports', icon: <FaChartLine /> },
+    { name: 'Purchases', icon: <FaReceipt /> },
     { name: 'Suppliers', icon: <FaTruck /> },
     { name: 'Settings', icon: <FaCog /> },
     { name: 'Profile', icon: <FaUser /> },
@@ -60,11 +58,6 @@ const pages = [
 
 const Header = () => {
 
-
-    const [isScrolled, setIsScrolled] = useState(false);
-    const [aboutOpen, setAboutOpen] = useState(false);
-    const [branchesOpen, setBranchesOpen] = useState(false);
-    const [dropdownTimeout, setDropdownTimeout] = useState(null);
     const [menuOpen, setMenuOpen] = useState(false);
 
 
@@ -78,24 +71,18 @@ const Header = () => {
 
     const rolePages = {
         Admin: [
-            "Bar & Restaurant", "Accommodation", "Kitchen", "Store",
-            "Receipts", "Debt", "Expenses", "Reports",
+            "Store", "Purchases",
             "Suppliers", "Settings",
         ],
         Manager: [
-            "Accommodation", "Store", "Receipts", "Debt", "Expenses", "Reports", "Suppliers", "Profile"
+            "Purchases", "Store", "Suppliers", "Profile"
         ],
-        Cashier: [
-            "Bar & Restaurant", "Receipts", "Debt", "Profile"
-        ],
-        Kitchen: [
-            "Kitchen", "Profile"
-        ],
-        Accommodation: [
-            "Accommodation", "Receipts", "Profile"
+
+        Purchases: [
+            "Purchases", "Suppliers", "Profile"
         ],
         Store: [
-            "Store", "Suppliers", "Profile"
+            "Store", "Profile"
         ]
     };
 
@@ -123,14 +110,9 @@ const Header = () => {
 
     const renderPage = () => {
         switch (currentPage) {
-            case 'Bar & Restaurant': return <Dashboard />;
-            case 'Kitchen': return <Kitchen />;
-            case 'Accommodation': return <Accommodation />;
-            case 'Expenses': return <Expenses />;
+
+            case 'Purchases': return <Purchases />;
             case 'Store': return <Inventory />;
-            case 'Receipts': return <Ticket />;
-            case 'Debt': return <Debt />;
-            case 'Reports': return <Reports />;
             case 'Suppliers': return <Suppliers />;
             case 'Settings': return <Settings />;
             case 'Profile': return <Profile />;
@@ -220,6 +202,154 @@ const Header = () => {
     useEffect(() => {
         fetchItems();
     }, [fetchItems]);
+
+
+
+
+    const fetchInvoice = useCallback(() => {
+
+        if (Id) {
+            try {
+
+                const posRef = ref(db, `web/pos/${Id}/invoices`);
+                onValue(posRef, (snapshot) => {
+
+                    const data = snapshot.val();
+
+                    if (data) {
+
+                        const newPosts = Object.keys(data).map(key => ({
+                            id: key,
+                            ...data[key]
+                        }));
+
+                        const total = Object.keys(data).map(key => ({
+                            id: key,
+                        }));
+
+                        useUserInvoice.setState({ userInvoice: newPosts })
+                        useUserInvoiceData.setState({ userInvoiceData: data })
+                        useUserInvoiceTotal.setState({ userInvoiceTotal: total.length })
+
+                    }
+                });
+
+            } catch {
+
+                useUserInvoice.setState({ userInvoice: null })
+                useUserInvoiceData.setState({ userInvoiceData: null })
+                useUserInvoiceTotal.setState({ userInvoiceTotal: null })
+                console.log("cannot read invoice")
+
+            }
+
+        }
+
+
+    }, [Id]);
+
+    useEffect(() => {
+        fetchInvoice();
+    }, [fetchInvoice]);
+
+
+
+    const fetchLpo = useCallback(() => {
+
+        if (Id) {
+            try {
+
+                const posRef = ref(db, `web/pos/${Id}/lpo`);
+                onValue(posRef, (snapshot) => {
+
+                    const data = snapshot.val();
+
+                    if (data) {
+
+                        const newPosts = Object.keys(data).map(key => ({
+                            id: key,
+                            ...data[key]
+                        }));
+
+                        const total = Object.keys(data).map(key => ({
+                            id: key,
+                        }));
+
+                        useUserLpo.setState({ userLpo: newPosts })
+                        useUserLpoData.setState({ userLpoData: data })
+                        useUserLpoTotal.setState({ userLpoTotal: total.length })
+
+                    }
+                });
+
+            } catch {
+
+                useUserLpo.setState({ userLpo: null })
+                useUserLpoData.setState({ userLpoData: null })
+                useUserLpoTotal.setState({ userLpoTotal: null })
+                console.log("cannot read invoice")
+
+            }
+
+        }
+
+
+    }, [Id]);
+
+    useEffect(() => {
+        fetchLpo();
+    }, [fetchLpo]);
+
+
+
+      const fetchNotes = useCallback(() => {
+
+        if (Id) {
+            try {
+
+                const posRef = ref(db, `web/pos/${Id}/notes`);
+                onValue(posRef, (snapshot) => {
+
+                    const data = snapshot.val();
+
+                    if (data) {
+
+                        const newPosts = Object.keys(data).map(key => ({
+                            id: key,
+                            ...data[key]
+                        }));
+
+                        const total = Object.keys(data).map(key => ({
+                            id: key,
+                        }));
+
+                        useUserNotes.State({ userNotes: newPosts })
+                        useUserNotesData.setState({ userNotesData: data })
+                        useUserNotesTotal.setState({ userNotesTotal: total.length })
+
+                    }
+                });
+
+            } catch {
+
+                useUserNotes.setState({ userNotes: null })
+                useUserNotesData.setState({ userNotesData: null })
+                useUserNotesTotal.setState({ userNotesTotal: null })
+                console.log("cannot read notes")
+
+            }
+
+        }
+
+
+    }, [Id]);
+
+    useEffect(() => {
+        fetchNotes();
+    }, [fetchNotes]);
+
+
+
 
 
     const fetchCategories = useCallback(() => {
@@ -584,7 +714,7 @@ const Header = () => {
                 useUserExpensesCategoriesData.setState({ userExpensesCategoriesData: null })
                 useUserExpensesCategoriesTotal.setState({ userExpensesCategoriesTotal: null })
 
-                
+
                 console.log("cannot read Expenses")
 
             }
@@ -965,7 +1095,7 @@ const Header = () => {
                         <FaBars size={18} />
                     </button>
                     <div className="flex justify-center w-full">
-                        <img src="/logo_safi.png" alt="logo" className="h-8" />
+                        <img src="/logo.png" alt="logo" className="h-8" />
                     </div>
                     <div className="flex gap-2 items-center">
                         <FaSearch size={18} className=" mr-3" />

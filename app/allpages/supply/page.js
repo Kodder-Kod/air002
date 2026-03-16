@@ -552,311 +552,114 @@ const Suppliers = () => {
             }`}>
 
             {/* Main Layout */}
-            <div className="flex flex-col md:flex-row flex-grow p-4 gap-4">
+            <div className="flex justify-center w-full p-3">
 
+                {/* SUPPLIER PANEL */}
+                <div className="w-full md:w-[520px] lg:w-[600px] p-4 border rounded-xl shadow-xl flex flex-col">
 
-            <aside className="w-full md:w-2/4 xl:w-1/3 p-4 border-r shadow-xl h-auto sm:min-h-screen flex flex-col overflow-auto">
+                    {/* Header */}
+                    <div className="flex justify-between items-center mb-4">
+                        <h3 className="text-sm sm:text-lg font-bold">Suppliers</h3>
 
-                    <div className="flex justify-between items-center mb-6">
-                        <h3 className="text-sm sm:text-lg font-bold mr-20 ">Supplier Name</h3>
                         <button
-                            className={`text-sm px-3 py-1 rounded  text-xs sm:text-base
-                               ${theme === "Dark"
-                                    ? "text-white  bg-green-800  hover:bg-green-600   "
-                                    : "bg-green-600 text-white   hover:bg-green-800"
+                            className={`text-xs sm:text-sm px-3 py-1 rounded
+        ${theme === "Dark"
+                                    ? "bg-green-800 hover:bg-green-600 text-white"
+                                    : "bg-green-600 hover:bg-green-800 text-white"
                                 }`}
                             onClick={supplyModalFunBtn}
                         >
-                            + Add Supplier
+                            + Add
                         </button>
                     </div>
 
+                    {/* Supplier List */}
+                    <div className="flex flex-col gap-3 overflow-y-auto">
 
-                    {/* Suppiers */}
-                    <div className="grid grid-cols-1 gap-3 px-1 pt-2 overflow-y-auto"
-                    >
                         {suppliers && suppliers.map((supplier, index) => (
-                            <button
+
+                            <div
                                 key={index}
-                                style={{ borderRadius: 5 }}
-                                onClick={() => handleSupplierClick(supplier.Name)}
-                                className={`w-400 flex flex-row justify-between text-center p-2 rounded shadow-lg  
-                                 ${theme === "Dark"
-                                        ? "  border border-blue-800  "
-                                        : "bg-white hover:bg-blue-200 "
+                                className={`p-4 rounded-xl shadow-md border transition-all
+          ${theme === "Dark"
+                                        ? "bg-[#1f214f] border-blue-900"
+                                        : "bg-white hover:bg-blue-50 border-gray-200"
                                     }`}
                             >
-                                <p className="font-semibold text-xs sm:text-sm">{supplier.Name}</p>
 
-                                <div className="flex flex-row justify-around ">
-                                    <a
-                                        className={` text-xs sm:text-sm py-1 px-3 mx-2 rounded   
-                                          ${theme === "Dark"
-                                                ? "text-white  bg-blue-800  hover:bg-blue-600   "
-                                                : "bg-blue-600 text-white   hover:bg-blue-800"
+                                {/* NAME */}
+                                <div className="flex justify-between items-center mb-2">
+                                    <p className="font-semibold text-sm sm:text-base">
+                                        {supplier.Name}
+                                    </p>
+                                </div>
+
+                                {/* DETAILS */}
+                                <div className="text-xs sm:text-sm opacity-80 space-y-2">
+
+                                    <p className="flex items-center gap-2">
+                                        <FaPhoneAlt className="text-blue-500" />
+                                        {supplier.Phone || "No phone"}
+                                    </p>
+
+                                    <p className="flex items-center gap-2">
+                                        <MdEmail className="text-green-500" />
+                                        {supplier.Email || "No email"}
+                                    </p>
+
+                                    <p className="flex items-center gap-2">
+                                        <MdLocationCity className="text-purple-500" />
+                                        {supplier.Location || "No location"}
+                                    </p>
+
+                                </div>
+
+                                {/* ACTIONS */}
+                                <div className="flex justify-end gap-2 mt-3">
+
+                                    <button
+                                        className={`text-xs px-3 py-1 rounded
+              ${theme === "Dark"
+                                                ? "bg-blue-800 hover:bg-blue-600 text-white"
+                                                : "bg-blue-600 hover:bg-blue-800 text-white"
                                             }`}
                                         onClick={() => supplierEditsetID(supplier.id)}
                                     >
                                         Edit
-                                    </a>
-                                    <a
-                                        className={` py-1 text-xs sm:text-sm p px-3 rounded 
-                                        
-                                         ${theme === "Dark"
-                                                ? "text-white  bg-red-800  hover:bg-red-600 "
-                                                : "bg-red-600 text-white  hover:bg-red-800  "
+                                    </button>
+
+                                    <button
+                                        className={`text-xs px-3 py-1 rounded
+              ${theme === "Dark"
+                                                ? "bg-red-800 hover:bg-red-600 text-white"
+                                                : "bg-red-600 hover:bg-red-800 text-white"
                                             }`}
                                         onClick={() => supplierDeletesetID(supplier.id)}
                                     >
                                         Delete
-                                    </a>
+                                    </button>
 
                                 </div>
 
-                            </button>
+                            </div>
+
                         ))}
 
-                        {!suppliers &&
-                            <div>
-                                <div className=" justify-center flex sm:mt-20">
-                                    <FaTruck className={` text-3xl 
-                                      ${theme === "Dark"
-                                            ? " text-white"
-                                            : " text-black "
-                                        }`
-                                    } />
-                                </div>
-                                <div className=" justify-center flex">
-
-                                    <h1 className="text-md sm:text-xl mt-2">
-                                        No Suppliers Added
-                                    </h1>
-                                </div>
-                            </div>
-                        }
-
-                    </div>
-                </aside>
-                <aside className="w-full md:w-1/4 xl:w-1/4 p-4 border-r shadow-md h-auto sm:min-h-screen flex flex-col overflow-auto">
-
-                    <div className="flex justify-between items-center mb-6">
-                        <h3 className="text-sm sm:text-lg font-bold ">Date </h3>
-                    </div>
-
-                    {/* Date Section */}
-                    <div className="space-y-2 flex-1  overflow-y-auto max-h-[60vh]        /* 📱 mobile scroll */
-    sm:max-h-none sm:overflow-visible ">
-                        {filteredDates && filteredDates.map((date, index) => (
-                            <button
-                                key={index}
-                                onClick={() => handleDateClick(date)}
-                                className={`flex justify-between items-center p-1  py-3  rounded shadow-md 
-                                   ${theme === "Dark"
-                                        ? "  border border-blue-800  "
-                                        : "bg-white hover:bg-blue-200 "
-                                    }`}
-                            >
-                                <p className=" font-semibold text-xs sm:text-sm">{new Date(date).toLocaleDateString()}</p>
-                            </button>
-                        ))}
-
-
-                        {!filteredDates &&
-                            <div>
-                                <div className=" justify-center flex sm:mt-20">
-                                    <FaClock className={`text-3xl 
-                                    ${theme === "Dark"
-                                            ? " text-white"
-                                            : " text-black "
-                                        }`
-                                    }
-                                    />
-                                </div>
-                                <div className=" justify-center flex">
-
-                                    <h1 className="text-md sm:text-lg mt-2">
-                                        Choose Supplier / No received Date
-                                    </h1>
-                                </div>
-                            </div>
-                        }
-
-                    </div>
-                </aside>
-
-                {/* Item List */}
-
-                <section className="w-full md:w-3/4 xl:w-2/4 min-h-screen flex flex-col overflow-auto">
-
-                    <div className="flex justify-between items-center mb-1">
-                        <h3 className="text-sm sm:text-lg font-bold m-5">Items </h3>
-                    </div>
-
-                    <div className="flex justify-between items-center mb-4">
-                        {/* Search Bar */}
-                        <button
-                            className={`text-sm px-4 py-2 mx-3 rounded   text-xs sm:text-base
-                             ${theme === "Dark"
-                                    ? "text-white  bg-green-800  hover:bg-green-600   "
-                                    : "bg-green-600 text-white   hover:bg-green-800"
-                                }`}
-                            onClick={itemModalFunBtn}
-                        >
-                            + Add Item Today
-                        </button>
-                        {/* Print and Download Buttons
-                        
-                        
-                        
-                         <div className="flex space-x-4">
-                            <button
-                                className="bg-blue-500 text-white py-2 px-4 rounded shadow hover:bg-blue-600 focus:outline-none focus:ring"
-                                onClick={handlePrint}
-                            >
-                                Print
-                            </button>
-                            <button
-                                className="bg-blue-500 text-white py-2 px-4 rounded shadow hover:bg-blue-600 focus:outline-none focus:ring"
-                                onClick={handleDownload}
-                            >
-                                Download
-                            </button>
-                        </div>
-                        */}
-
-                    </div>
-
-                    {/* Items Table */}
-                    <div className="flex-1 overflow-y-auto ">
-                        <table className="min-w-full table-auto shadow-lg rounded">
-                            <thead className={` top-0
-                                  ${theme === "Dark"
-                                    ? "bg-blue-800 "
-                                    : " bg-blue-600 text-white "
-                                }`}
-                            >
-                                <tr>
-                                    <th className={`border  px-4 py-1 text-xs sm:text-md
-                                                                         ${theme === "Dark"
-                                            ? "border-blue-800 "
-                                            : "border-gray-300 "
+                        {!suppliers && (
+                            <div className="flex flex-col items-center mt-20 gap-2">
+                                <FaTruck
+                                    className={`text-3xl ${theme === "Dark" ? "text-white" : "text-black"
                                         }`}
-                                    >#</th>
-                                    <th className={`border px-4 py-1 text-xs sm:text-md 
-                                                                        ${theme === "Dark"
-                                            ? "border-blue-800 "
-                                            : "border-gray-300 "
-                                        }`}>Item</th>
-                                    <th className={`border  px-4 py-1  text-xs sm:text-md 
-                                                                        ${theme === "Dark"
-                                            ? "border-blue-800 "
-                                            : "border-gray-300 "
-                                        }`}>Unit</th>
-                                    <th className={`border  px-4 py-1   text-xs sm:text-md 
-                                                                        ${theme === "Dark"
-                                            ? "border-blue-800 "
-                                            : "border-gray-300 "
-                                        }`}>Price</th>
-                                    <th className={`border  px-4 py-1  text-xs sm:text-md 
-                                                                        ${theme === "Dark"
-                                            ? "border-blue-800 "
-                                            : "border-gray-300 "
-                                        }`}>Total</th>
-                                    <th className={`border  px-4 py-1  text-xs sm:text-md 
-                                                                        ${theme === "Dark"
-                                            ? "border-blue-800 "
-                                            : "border-gray-300 "
-                                        }`}>Actions </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {filteredItems && filteredItems
-                                    .filter((item) => item.Name.toLowerCase().includes(searchQuery.toLowerCase())) // Filter items by search query
-                                    .map((item, index) => (
-                                        <tr key={item.id} className={`text-xs sm:text-sm
-                                           ${theme === "Dark"
-                                                ? " hover:bg-blue-100 hover:text-black   "
-                                                : " bg-white border border-gray-300 hover:bg-blue-100   "
-                                            }`}>
-                                            <td className={`text-xs sm:text-sm px-4 py-2 text-center
-                                               ${theme === "Dark"
-                                                    ? "border-blue-800 "
-                                                    : "border-gray-300 border"
-                                                }`}>{index + 1}</td>
-                                            <td className={`text-xs sm:text-sm  px-4 py-2 text-center 
-                                              ${theme === "Dark"
-                                                    ? "border-blue-800 "
-                                                    : "border-gray-300 border"
-                                                }`}>{item.Name}</td>
-                                            <td className={`text-xs sm:text-sm px-4 py-2 text-center
-                                               ${theme === "Dark"
-                                                    ? "border-blue-800 "
-                                                    : "border-gray-300 border"
-                                                }`}>{item.Stock}</td>
-                                            <td className={`text-xs sm:text-sm px-4 py-2 text-center
-                                               ${theme === "Dark"
-                                                    ? "border-blue-800 "
-                                                    : "border-gray-300 border"
-                                                }`}>{item.Price}</td>
-                                            <td className={`text-xs sm:text-sm px-4 py-2 text-center
-                                               ${theme === "Dark"
-                                                    ? "border-blue-800 "
-                                                    : "border-gray-300 border"
-                                                }`}>{item.Total}</td>
-                                            <td className={`text-xs sm:text-sm px-4 py-2  flex flex-row justify-evenly 
-                                               ${theme === "Dark"
-                                                    ? "border-blue-800 "
-                                                    : "border-gray-300 border"
-                                                }`}>
-                                                <button
-                                                    className={` py-1 px-4 rounded text-xs sm:text-base
-                                                
-                                                      ${theme === "Dark"
-                                                            ? "text-white  bg-blue-800  hover:bg-blue-600   "
-                                                            : "bg-blue-600 text-white   hover:bg-blue-800"
-                                                        }`}
-                                                    onClick={() => itemeditsetID(item.id)}
-                                                >
-                                                    Edit
-                                                </button>
-                                                <button
-                                                    className={` py-1 px-3 rounded  text-xs sm:text-base
-                                                       ${theme === "Dark"
-                                                            ? "text-white  bg-red-800  hover:bg-red-600 "
-                                                            : "bg-red-600 text-white  hover:bg-red-800  "
-                                                        }`}
-                                                    onClick={() => itemDeletesetID(item.id)}
-                                                >
-                                                    Delete
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                            </tbody>
-                        </table>
-                        {!filteredItems &&
-                            <div>
-                                <div className=" justify-center flex sm:mt-20 mt-10">
-                                    <FaBoxOpen className={` text-4xl 
-                                ${theme === "Dark"
-                                            ? " text-white"
-                                            : " text-black "
-                                        }`
-                                    } />
-                                </div>
-                                <div className=" justify-center flex">
-
-                                    <h1 className="text-md sm:text-xl mt-2">
-                                        Choose Date / No Items Recieved This Day
-                                    </h1>
-                                </div>
+                                />
+                                <h1 className="text-sm sm:text-lg">No Suppliers Added</h1>
                             </div>
-                        }
+                        )}
 
                     </div>
-                </section>
-            </div>
 
+                </div>
+
+            </div>
 
             {/** Add Supplier*/}
 
@@ -1184,7 +987,7 @@ const Suppliers = () => {
                             </button>
                             <button
                                 className={` text-white px-4 py-2 rounded mt-4 text-xs sm:text-base
-                                  ${theme === "Dark" 
+                                  ${theme === "Dark"
                                         ? "bg-red-800  hover:bg-red-600"
                                         : "bg-red-600  hover:bg-red-800 "
                                     }`}
@@ -1307,7 +1110,7 @@ const Suppliers = () => {
                             </button>
                         </div>
 
-                    </div>  
+                    </div>
                 </div>
             )}
 

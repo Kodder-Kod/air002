@@ -109,7 +109,7 @@ const LogIn = () => {
                 {/* App Title */}
                 <div className="flex justify-center mb-4">
                     <h1 className={`text-xl font-extrabold ${theme === "Dark" ? "text-white" : "text-blue-700"}`}>
-                        Chisend POS
+                        Airworks
                     </h1>
                 </div>
 

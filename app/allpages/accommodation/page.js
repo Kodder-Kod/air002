@@ -2422,6 +2422,9 @@ const totalAvailableRooms = (items || []).reduce((acc, room) => {
                 </div>
               </div>
             </section>
+
+
+            
           </div>
           {/* Mobile Go To Cart Button */}
           <button

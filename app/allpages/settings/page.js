@@ -287,25 +287,25 @@ const Settings = () => {
 
                     useUserEmployee.setState({ userEmployee: null })
                     useUserEmployeeTotal.setState({ userEmployeeTotal: null })
-                
+
                     useUserItems.setState({ userItems: null })
                     useUserItemsTotal.setState({ userItemsTotal: null })
                     useUserItemsData.setState({ userItemsData: null })
-               
+
                     useUserCategories.setState({ userCategories: null })
                     useUserCategoriesTotal.setState({ userCategoriesTotal: null })
-               
+
                     useUserSupplier.setState({ userSupplier: null })
                     useUserSupplierTotal.setState({ userSupplierTotal: null })
-                 
+
                     useUserSupplyItems.setState({ userSupplyItems: null })
                     useUserSupplyItemsTotal.setState({ userSupplyItemsTotal: null })
                     useUserSupplyItemsData.setState({ userSupplyItemsData: null })
-                 
+
                     useUserCart.setState({ userCart: null })
                     useUserCartData.setState({ userCartData: null })
                     useUserCartTotal.setState({ userCartTotal: null })
-                  
+
                     useUserTicket.setState({ userTicket: null })
                     useUserTicketData.setState({ userTicketData: null })
                     useUserTicketTotal.setState({ userTicketTotal: null })
@@ -704,9 +704,7 @@ const Settings = () => {
                                 <option value="">Select Role</option>
                                 <option value="Admin">Admin</option>
                                 <option value="Manager">Manager</option>
-                                <option value="Cashier">Cashier</option>
-                                <option value="Kitchen">Kitchen</option>
-                                <option value="Accommodation">Accommodation</option>
+                                <option value="Accommodation">Purchases</option>
                                 <option value="Store">Store</option>
                             </select>
 

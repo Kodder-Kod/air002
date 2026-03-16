@@ -1551,7 +1551,7 @@ const Inventory = () => {
                                                                 Receipt
                                                             </div>
 
-                                                             {/* Receive */}
+                                                            {/* Receive */}
 
 
                                                             {ticket.Approved === "N/A" && (
@@ -2062,212 +2062,75 @@ ${theme === "Dark" ? "bg-[#171941]" : "bg-white"}`}>
                             Adjust Item Stock
                         </h2>
 
-                        {/* MODE SELECTOR */}
-                        <div className="flex justify-center gap-3 mb-4">
-                            <button
-                                onClick={() => setAdjustMode("manual")}
-                                className={`px-3 py-2 rounded-lg text-xs 
-${adjustMode === "manual"
-                                        ? "bg-blue-600 text-white"
-                                        : "bg-gray-200 text-black"}`}
-                            >
-                                Normal
-                            </button>
-
-                            <button
-                                onClick={() => setAdjustMode("lucrative")}
-                                className={`px-3 py-2 rounded-lg text-xs 
-${adjustMode === "lucrative"
-                                        ? "bg-yellow-500 text-white"
-                                        : "bg-gray-200 text-black"}`}
-                            >
-                                Lucrative
-                            </button>
-                        </div>
-
                         {/* NORMAL STOCK SECTION */}
-                        {adjustMode !== "lucrative" && (
-                            <div>
-                                <label className="text-sm font-semibold text-gray-700">
-                                    Stock Information
-                                </label>
 
-                                <div className="grid grid-cols-4 gap-3 mt-2">
+                        <div>
+                            <label className="text-sm font-semibold text-gray-700">
+                                Stock Information
+                            </label>
 
-                                    <div className="col-span-1 space-y-1">
-                                        <label className="text-xs font-medium text-gray-500">
-                                            Type
-                                        </label>
+                            <div className="grid grid-cols-4 gap-3 mt-2">
 
-                                        <div className="relative">
-                                            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-black text-sm">
-                                                {stockType === "na" ? <FaBan /> : <FaHashtag />}
-                                            </div>
-
-                                            <select
-                                                className="w-full p-3 border border-gray-300 rounded pl-9 shadow-md text-sm"
-                                                value={stockType}
-                                                onChange={(e) => {
-                                                    const value = e.target.value;
-                                                    setStockType(value);
-                                                    setItemStock(value === "na" ? "N/A" : "");
-                                                }}
-                                            >
-                                                <option value="number">Number</option>
-                                                <option value="na">N/A</option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    <div className="col-span-3">
-                                        <label className="text-xs font-medium text-gray-500">
-                                            Stock
-                                        </label>
-
-                                        <div className="relative">
-                                            <input
-                                                type="number"
-                                                disabled={stockType === "na"}
-                                                placeholder={stockType === "na" ? "N/A" : "Enter stock"}
-                                                className={`w-full p-3 border border-gray-300 rounded pl-10 shadow-md text-sm
-${stockType === "na" ? "bg-gray-100 cursor-not-allowed" : ""}`}
-                                                value={stockType === "na" ? "" : itemStock}
-                                                onChange={(e) => setItemStock(e.target.value)}
-                                            />
-
-                                            <FaBoxOpen className="absolute left-3 top-1/2 -translate-y-1/2 text-black" />
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                        )}
-
-
-
-                        {/* LUCRATIVE SECTION */}
-                        {adjustMode === "lucrative" && (
-                            <div className="mt-4 space-y-4">
-
-                                {/* LUCRATIVE QUANTITY */}
-                                <div>
-                                    <label className="text-sm font-semibold text-gray-700">
-                                        Lucrative Quantity
+                                <div className="col-span-1 space-y-1">
+                                    <label className="text-xs font-medium text-gray-500">
+                                        Type
                                     </label>
 
-                                    <div className="relative mt-2">
+                                    <div className="relative">
+                                        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-black text-sm">
+                                            {stockType === "na" ? <FaBan /> : <FaHashtag />}
+                                        </div>
+
+                                        <select
+                                            className="w-full p-3 border border-gray-300 rounded pl-9 shadow-md text-sm"
+                                            value={stockType}
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+                                                setStockType(value);
+                                                setItemStock(value === "na" ? "N/A" : "");
+                                            }}
+                                        >
+                                            <option value="number">Number</option>
+                                            <option value="na">N/A</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div className="col-span-3">
+                                    <label className="text-xs font-medium text-gray-500">
+                                        Stock
+                                    </label>
+
+                                    <div className="relative">
                                         <input
                                             type="number"
-                                            min="0"
-                                            required
-                                            placeholder='Enter Number'
-                                            className="w-full p-3 border border-gray-300 rounded pl-10 shadow-md text-sm"
-                                            value={lucrative}
-                                            onChange={(e) => setLucrative(Number(e.target.value))}
+                                            disabled={stockType === "na"}
+                                            placeholder={stockType === "na" ? "N/A" : "Enter stock"}
+                                            className={`w-full p-3 border border-gray-300 rounded pl-10 shadow-md text-sm
+${stockType === "na" ? "bg-gray-100 cursor-not-allowed" : ""}`}
+                                            value={stockType === "na" ? "" : itemStock}
+                                            onChange={(e) => setItemStock(e.target.value)}
                                         />
+
                                         <FaBoxOpen className="absolute left-3 top-1/2 -translate-y-1/2 text-black" />
                                     </div>
                                 </div>
 
-                                {/* FULL NAME (Compulsory) */}
-                                <div>
-                                    <label className="text-sm font-medium text-gray-600">
-                                        Full Name <span className="text-red-500">*</span>
-                                    </label>
-
-                                    <div className="relative mt-2">
-                                        <input
-                                            type="text"
-                                            placeholder="Enter full name"
-                                            required
-                                            className="w-full p-3 border border-gray-300 rounded pl-10 shadow-md text-sm"
-                                            value={ticketName}
-                                            onChange={(e) => setTicketName(e.target.value)}
-                                        />
-                                        <FaUser className="absolute left-3 top-1/2 -translate-y-1/2 text-black" />
-                                    </div>
-                                </div>
-
-                                {/* PHONE NUMBER (Compulsory) */}
-                                <div>
-                                    <label className="text-sm font-medium text-gray-600">
-                                        Phone Number (Optional)
-                                    </label>
-
-                                    <div className="relative mt-2">
-                                        <input
-                                            type="tel"
-                                            placeholder="Enter phone number"
-                                            className="w-full p-3 border border-gray-300 rounded pl-10 shadow-md text-sm"
-                                            value={phoneNumber}
-                                            onChange={(e) => setPhoneNumber(e.target.value)}
-                                        />
-                                        <FaPhone className="absolute left-3 top-1/2 -translate-y-1/2 text-black" />
-                                    </div>
-                                </div>
-
-                                {/* ID NUMBER (Optional) */}
-                                <div>
-                                    <label className="text-sm font-medium text-gray-600">
-                                        ID / Passport Number (Optional)
-                                    </label>
-
-                                    <div className="relative mt-2">
-                                        <input
-                                            type="text"
-                                            placeholder="Enter ID / Passport Number"
-                                            className="w-full p-3 border border-gray-300 rounded pl-10 shadow-md text-sm"
-                                            value={idNumber}
-                                            onChange={(e) => setIdNumber(e.target.value)}
-                                        />
-                                        <FaIdCard className="absolute left-3 top-1/2 -translate-y-1/2 text-black" />
-                                    </div>
-                                </div>
-
-                                {/* NUMBER OF GUESTS (Optional) */}
-                                <div>
-                                    <label className="text-sm font-medium text-gray-600">
-                                        Number of Guests (Optional)
-                                    </label>
-
-                                    <div className="relative mt-2">
-                                        <input
-                                            type="number"
-                                            min="1"
-                                            placeholder="Enter number of guests"
-                                            className="w-full p-3 border border-gray-300 rounded pl-10 shadow-md text-sm"
-                                            value={guestCount}
-                                            onChange={(e) => setGuestCount(e.target.value)}
-                                        />
-                                        <FaUsers className="absolute left-3 top-1/2 -translate-y-1/2 text-black" />
-                                    </div>
-                                </div>
-
                             </div>
-                        )}
-
-
+                        </div>
 
                         {/* BUTTONS */}
                         <div className="flex justify-evenly mt-4">
                             <button
-                                onClick={
-                                    adjustMode === "lucrative"
-                                        ? handleLucrativeApprove
-                                        : editItem
-                                }
+                                onClick={() => { editItem() }}
                                 className={`px-4 py-2 rounded-lg  text-sm text-white
     ${adjustMode === "lucrative"
                                         ? "bg-yellow-500 hover:bg-yellow-600"
                                         : "bg-green-600 hover:bg-green-700"
                                     }`}
                             >
-                                {adjustMode === "lucrative"
-                                    ? "Approve Lucrative"
-                                    : "Send"}
+                                Confirm
                             </button>
-
 
                             <button
                                 className={`${theme === "Dark"

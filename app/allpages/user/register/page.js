@@ -134,7 +134,7 @@ const Register = () => {
         {/* Title */}
         <div className="flex justify-center mb-4">
           <h1 className={`text-xl font-extrabold 
-            ${theme === "Dark" ? "text-white" : "text-blue-700"}`}>Chisend POS</h1>
+            ${theme === "Dark" ? "text-white" : "text-blue-700"}`}>Airworks</h1>
         </div>
 
         <h2 className={`text-lg font-semibold mb-6 text-center
