@@ -70,6 +70,19 @@ const Purchases = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
 
+
+
+  const [cartTotal, setCartTotal] = useState(0);
+
+  useEffect(() => {
+    const total = cart.reduce(
+      (acc, item) => acc + (Number(item.Price || 0) * Number(item.stock || 0)),
+      0
+    );
+    setCartTotal(total);
+    setTotal(total)
+  }, [cart]); // re-run whenever cart changes
+
   const selectCat = (catname) => {
     if (catname === selectedCategory) {
       setSelectedCategory(null);
@@ -110,6 +123,8 @@ const Purchases = () => {
   const [ItemCategory, setItemCategory] = useState('')
 
 
+  const [apInvoice, setApInvoice] = useState("");
+
 
   const [ticketModal, setTicketModal] = useState(false)
   const [receiptDetailsModal, setreceiptDetailsModal] = useState(false)
@@ -120,6 +135,17 @@ const Purchases = () => {
   const receiptModalFun = () => setReceiptModal(false);
 
   const sendModalFun = () => {
+
+     // ===== RESET COMMON FIELDS =====
+  setSelectEmployee("");
+  setTicketName("");
+  setPaymentMethod("");
+  setInvoiceNumber("");
+  setNetAmount("");  // resets invoice & totals
+  setSupplier("");
+  setApproved("");
+  setApInvoice("");
+  setReceivedDate("");
 
     // reset existing fields
     setSelectEmployee("");
@@ -132,10 +158,26 @@ const Purchases = () => {
     setSupplier("");
     setApproved("");
 
+    // CLEAR GRN FIELDS
+    setSupplier("");
+    setApInvoice("");
+    setReceivedDate("");
+
+    // OPTIONAL: clear totals if stored in state
+    setNetAmount("");
+
+      setSupplier("");
+  setPoNumber("");
+  setExpectedDelivery("");
+
+
     // close modal
     setSendModal(false);
 
   };
+
+
+
   const ticketModalFun = () => {
     setTicketName('')
     setSelectEmployee("")
@@ -273,16 +315,11 @@ const Purchases = () => {
 
 
   const addToCart = (item) => {
-    const unlimited = item.Stock == "N/A";
-
-
-
     const existingItem = cart.find(
       (cartItem) => cartItem.Name === item.Name
     );
 
     if (existingItem) {
-
       setCart(
         cart.map((cartItem) =>
           cartItem.Name === item.Name
@@ -293,8 +330,6 @@ const Purchases = () => {
     } else {
       setCart([...cart, { ...item, stock: 1 }]);
     }
-
-    setTotal(total + parseFloat(item.Price));
   };
 
   const handleIncrease = (item) => {
@@ -312,8 +347,6 @@ const Purchases = () => {
           : cartItem
       )
     );
-
-    setTotal(total + parseFloat(item.Price));
   };
 
 
@@ -326,21 +359,25 @@ const Purchases = () => {
             : cartItem
         )
       );
-      setTotal(total - parseFloat(item.Price));
     } else {
       handleRemove(item);
     }
   };
-
   const handleRemove = (item) => {
     setCart(cart.filter((cartItem) => cartItem.Name !== item.Name));
-    setTotal(total - parseFloat(item.Price) * item.stock)
-
   };
 
   const generateRandomHex = () => {
     const receiptNumber1 = 'MRCS' + Math.floor(100000 + Math.random() * 900000);
     return receiptNumber1;
+  };
+
+  const handlePriceChange = (index, value) => {
+    const updatedCart = [...cart];
+
+    updatedCart[index].Price = Number(value);
+
+    setCart(updatedCart);
   };
 
 
@@ -411,21 +448,13 @@ const Purchases = () => {
           const newbranchRef = push(dbRef, {
 
             EmployeeID: userAccountName,
-
             Supplier: supplier || "None",
-
             CashSale: invoiceNumber || generateRandomHex(),
-
             NetAmount: netAmount || 0,
-
             Cart: cart,
-
-            Total: total,
-
+            Total: cartTotal,
             Approved: "N/A",
-
             DateApproved: "N/A",
-
             Date: Date.now(),
 
           });
@@ -433,7 +462,9 @@ const Purchases = () => {
           const newCreditKey = newbranchRef.key;
 
           sendModalFun();
+          setCart("")
           handleCancel();
+          setCartTotal(0)
           sendSuccess();
 
         }
@@ -442,6 +473,7 @@ const Purchases = () => {
           console.log(error)
 
           sendModalFun();
+          setCartTotal(0)
           sendFail();
 
         }
@@ -458,6 +490,65 @@ const Purchases = () => {
 
     }
 
+  };
+
+
+  const handleNotes = () => {
+
+    if (!Id) return;
+
+    if (!cart || cart.length === 0) {
+      console.log("Cart is empty");
+      sendFail();
+      return;
+    }
+
+    try {
+
+      const dbRef = ref(db, `web/pos/${Id}/notes/`);
+
+      const newbranchRef = push(dbRef, {
+
+        // USER INFO
+        EmployeeID: userAccountName,
+
+        // GRN DETAILS
+        Supplier: supplier || "None",
+        APInvoice: apInvoice || "N/A",
+        ReceivedDate: receivedDate || "N/A",
+
+        // ITEMS
+        Cart: cart,
+
+        // TOTALS
+        Total: cartTotal || 0,
+        NetAmount: netAmount || total || 0,
+
+        // STATUS
+        Approved: "N/A",
+        DateApproved: "N/A",
+
+        // SYSTEM
+        GRNNumber: generateRandomHex(),
+        DateCreated: Date.now(),
+
+      });
+
+      const newKey = newbranchRef.key;
+
+      sendModalFun();
+      setCartTotal(0)
+      handleCancel();
+      sendSuccess();
+
+    } catch (error) {
+
+      console.log(error);
+      sendModalFun();
+      setCartTotal(0)
+      sendFail();
+
+    }
   };
 
   const handleCancel = () => {
@@ -826,13 +917,6 @@ const Purchases = () => {
   };
 
 
-  const handlePriceChange = (index, newPrice) => {
-    const updatedCart = [...cart];
-    updatedCart[index].Price = Number(newPrice);
-    setCart(updatedCart);
-  };
-
-
 
   const handleSendPurchaseOrder = () => {
     if (!Id) return;
@@ -852,13 +936,12 @@ const Purchases = () => {
         Supplier: supplier || "None",
         PONumber: poNumber || generateRandomHex(),
         Cart: cart,
-        Total: total || 0,
-        NetAmount: total || 0,
+        Total: cartTotal,
+        NetAmount: netAmount|| 0,
         CreatedBy: userAccountName || "N/A",
         CheckedBy: "N/A",
         ApprovedBy: "N/A",
         AuthorizedBy: "N/A",
-        Approved: "N/A",
         DateApproved: "N/A",
         Date: Date.now(),
       });
@@ -866,6 +949,7 @@ const Purchases = () => {
       const newPOKey = newPORef.key;
 
       sendModalFun();
+      setCartTotal(0)
       handleCancel();
       sendSuccess();
 
@@ -873,10 +957,13 @@ const Purchases = () => {
     } catch (error) {
       console.log(error);
       sendModalFun();
-        setReservedCheckoutModal(false)
+      setCartTotal(0)
+      setReservedCheckoutModal(false)
       sendFail();
     }
   };
+
+
 
 
 
@@ -896,8 +983,6 @@ const Purchases = () => {
         <>
           <div className="flex flex-col md:flex-row flex-grow rounded justify-center 
           ">
-
-
             {/* Items */}
             <section className={`w-full md:w-1/2 p-4 rounded-lg  overflow-y-auto h-screen
                ${theme === "Dark"
@@ -984,7 +1069,6 @@ const Purchases = () => {
                       <tr>
                         <th className="px-6 py-4 font-bold">Product Name</th>
                         <th className="px-6 py-4 font-bold text-center">Price</th>
-                        <th className="px-6 py-4 font-bold text-center">Stock Status</th>
                         <th className="px-6 py-4 font-bold text-right">Action</th>
                       </tr>
                     </thead>
@@ -1014,17 +1098,7 @@ const Purchases = () => {
                               Ksh {Number(item.Price).toLocaleString()} /=
                             </td>
 
-                            {/* Stock Status */}
-                            <td className="px-6 py-4 text-center">
-                              <span
-                                className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${outOfStock
-                                  ? "bg-red-500 text-white"
-                                  : "bg-green-500 text-white"
-                                  }`}
-                              >
-                                {outOfStock ? "Out of Stock" : `${item.Stock}`}
-                              </span>
-                            </td>
+
 
                             {/* Action */}
                             <td className="px-6 py-4 text-right">
@@ -1049,7 +1123,6 @@ const Purchases = () => {
 
               )}
 
-
               {!filteredItems && (
                 <div>
                   <div className="justify-center flex mt-20">
@@ -1061,8 +1134,6 @@ const Purchases = () => {
                 </div>
               )}
             </section>
-
-
             {/* Cart */}
             <section
               id="cart-section"
@@ -1139,20 +1210,23 @@ const Purchases = () => {
               {/* ===== BOTTOM: CART ===== */}
               <div
                 className={` p-4 rounded-xl shadow-md flex flex-col 
-      ${theme === "Dark" ? "bg-[#171941]" : "bg-white"}
-    `}
+  ${theme === "Dark" ? "bg-[#171941]" : "bg-white"}
+`}
               >
 
                 <h3 className="text-sm sm:text-lg font-bold mb-3">Purchase List</h3>
+
                 {/* Header */}
                 <div
                   className={`flex justify-between font-bold p-2 rounded mb-2 text-xs sm:text-sm
-        ${theme === "Dark" ? "bg-blue-800" : "bg-blue-600 text-white"}
-      `}
+    ${theme === "Dark" ? "bg-blue-800" : "bg-blue-600 text-white"}
+  `}
                 >
                   <div className="w-1/10 text-center">Unit</div>
                   <div className="w-2/5 text-center">Name</div>
                   <div className="w-1/5 text-center">Price (one item)</div>
+                  <div className="w-1/5 text-center">Total</div>
+
                   <div className="w-1/5 text-center">Actions</div>
                 </div>
 
@@ -1162,27 +1236,35 @@ const Purchases = () => {
                     <div
                       key={index}
                       className={`flex justify-between items-center p-2 rounded-md mb-2 text-xs sm:text-sm
-            ${theme === "Dark" ? "" : "bg-gray-100 shadow"}
-          `}>
+        ${theme === "Dark" ? "" : "bg-gray-100 shadow"}
+      `}
+                    >
                       <div className="w-1/10 text-center">{item.stock}</div>
                       <div className="w-2/5 text-center">{item.Name}</div>
+
                       <div className="w-1/5 text-center">
                         <input
                           type="number"
                           value={item.Price}
                           className={`w-20 text-center rounded px-1
-    ${theme === "Dark" ? "bg-gray-800 text-white" : "bg-white border"}
-    `}
-                          onChange={(e) => handlePriceChange(index, e.target.value)}
+            ${theme === "Dark" ? "bg-gray-800 text-white" : "bg-white border"}
+          `}
+                          onChange={(e) =>
+                            handlePriceChange(index, e.target.value)
+                          }
                         />
                       </div>
 
 
+                      {/* ✅ TOTAL PER ITEM */}
+                      <div className="w-1/5 text-center font-bold ">
+                        {(Number(item.Price || 0) * Number(item.stock || 0)).toLocaleString()}
+                      </div>
 
                       <div className="w-3/10 flex justify-between">
                         <button
                           className={`py-0 px-3 rounded
-                ${theme === "Dark"
+            ${theme === "Dark"
                               ? "bg-green-800 hover:bg-green-600"
                               : "bg-green-600 text-white hover:bg-green-800"
                             }`}
@@ -1190,9 +1272,10 @@ const Purchases = () => {
                         >
                           +
                         </button>
+
                         <button
                           className={`py-0 px-3 rounded sm:mx-3 mx-1
-                ${theme === "Dark"
+            ${theme === "Dark"
                               ? "bg-yellow-800 hover:bg-yellow-600"
                               : "bg-yellow-400 text-black hover:bg-yellow-700"
                             }`}
@@ -1200,9 +1283,10 @@ const Purchases = () => {
                         >
                           -
                         </button>
+
                         <button
                           className={`py-0 px-3 rounded
-                ${theme === "Dark"
+            ${theme === "Dark"
                               ? "bg-red-800 hover:bg-red-600"
                               : "bg-red-600 text-white hover:bg-red-800"
                             }`}
@@ -1211,20 +1295,19 @@ const Purchases = () => {
                           X
                         </button>
                       </div>
-
-
                     </div>
                   ))}
                 </div>
 
-                {/* Total */}
+                {/* ✅ TOTAL (AUTO CALCULATED) */}
                 <div className="mt-3 font-bold text-md sm:text-lg">
-                  Total: Ksh {parseInt(total).toLocaleString(undefined, {
+                  Sum Total: Ksh{" "}
+                  {cartTotal.toLocaleString(undefined, {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
                   })}
-                </div>
 
+                </div>
 
                 {/* Actions */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 ">
@@ -1272,11 +1355,10 @@ const Purchases = () => {
                     Cancel
                   </button>
                 </div>
-
-
-
               </div>
+
             </section>
+
 
           </div>
 
@@ -1342,132 +1424,135 @@ const Purchases = () => {
                 }`}>
 
                 {/* LEFT COLUMN: Orders */}
-        {/* LEFT COLUMN: Purchase Orders */}
-<aside className="border-r sm:w-1/2 shadow-2xl rounded-lg h-screen flex flex-col overflow-hidden">
-  <div className="p-6 flex flex-col h-full">
+                <aside className="border-r sm:w-1/2 shadow-2xl rounded-xl h-screen flex flex-col overflow-hidden">
+                  <div className="p-6 flex flex-col h-full">
 
-    {/* Header */}
-    <div className="flex justify-between items-center mb-3">
-      <h3 className="text-sm sm:text-lg font-bold tracking-wide">
-        Purchase Orders
-      </h3>
-    </div>
+                    {/* Header */}
+                    <div className="flex justify-between items-center mb-4">
+                      <h3 className="text-sm sm:text-lg font-bold tracking-wide">
+                        Purchase Orders
+                      </h3>
+                    </div>
 
-    {/* Orders List */}
-    <div className="grid grid-cols-1 gap-2 overflow-y-auto pr-2">
+                    {/* Orders List */}
+                    <div className="grid grid-cols-1 gap-3 overflow-y-auto pr-2">
 
-      {lpo && lpo.length > 0 ? [...lpo]
-        .sort((a, b) => b.Date - a.Date)
-        .map((ticket, index) => (
+                      {lpo && lpo.length > 0 ? [...lpo]
+                        .sort((a, b) => b.Date - a.Date)
+                        .map((ticket, index) => (
 
-          <button
-            key={index}
-            onClick={() =>
-              handleTicketClick(
-                ticket.Cart,
-                ticket.EmployeeID,
-                ticket.PONumber,
-                ticket.Date
-              )
-            }
-            className={`p-4 rounded-xl flex flex-col text-left transition-all duration-200 shadow-lg hover:shadow-2xl
-            ${theme === "Dark"
-                ? "bg-gray-900 border border-blue-800 hover:bg-blue-900/30"
-                : "bg-white hover:bg-blue-50 border border-gray-200"
-              }`}
-          >
-            {/* LPO Number */}
-            <div className="flex justify-between items-center">
-              <p className="font-bold text-sm sm:text-base tracking-wide">
-                LPO #{ticket.PONumber}
-              </p>
-              <p className="text-[11px] opacity-60">
-                {new Date(ticket.Date).toLocaleString("en-GB")}
-              </p>
-            </div>
+                          <button
+                            key={index}
+                            onClick={() =>
+                              handleTicketClick(
+                                ticket.Cart,
+                                ticket.EmployeeID,
+                                ticket.PONumber,
+                                ticket.Date
+                              )
+                            }
+                            className={`p-4 rounded-xl flex flex-col text-left transition-all duration-200 shadow-lg hover:shadow-2xl border
+              ${theme === "Dark"
+                                ? "bg-gray-900 border-blue-800 hover:bg-blue-900/30"
+                                : "bg-white border-gray-200 hover:bg-blue-50"
+                              }`}
+                          >
 
-            {/* Created / Checked / Approved / Authorized */}
-            <div className="mt-1 text-xs opacity-80">
-              <p>Created By: {ticket.CreatedBy || "N/A"}</p>
-              <p>Checked By: {ticket.CheckedBy || "N/A"}</p>
-              <p>Approved By: {ticket.ApprovedBy || "N/A"}</p>
-              <p>Authorized By: {ticket.AuthorizedBy || "N/A"}</p>
-            </div>
+                            {/* HEADER */}
+                            <div className="flex justify-between items-center mb-2">
+                              <p className="font-bold text-sm sm:text-base tracking-wide">
+                                LPO #{ticket.PONumber}
+                              </p>
+                              <p className="text-[11px] opacity-60">
+                                {new Date(ticket.Date).toLocaleString("en-GB")}
+                              </p>
+                            </div>
 
-            {/* Status Section */}
-            <div className="flex gap-3 mt-3 text-[11px]">
-              <span className={`px-2 py-[2px] rounded-full
-                ${theme === "Dark"
-                  ? "bg-purple-800 text-purple-200"
-                  : "bg-purple-100 text-purple-700"
-                }`}
-              >
-                Approved: {ticket.Approved || "N/A"}
-              </span>
-              <span className={`px-2 py-[2px] rounded-full
-                ${theme === "Dark"
-                  ? "bg-green-800 text-green-200"
-                  : "bg-green-100 text-green-700"
-                }`}
-              >
-                Date Approved: {ticket.DateApproved !== "N/A" ? new Date(ticket.DateApproved).toLocaleDateString() : "N/A"}
-              </span>
-            </div>
+                            {/* CREATED / CHECKED / APPROVED / AUTHORIZED */}
+                            <div className="mt-1 text-xs opacity-80 space-y-1">
+                              <p>Created By: {ticket.CreatedBy || "N/A"}</p>
+                              <p>Checked By: {ticket.CheckedBy || "N/A"}</p>
+                              <p>Approved By: {ticket.ApprovedBy || "N/A"}</p>
+                              <p>Authorized By: {ticket.AuthorizedBy || "N/A"}</p>
+                              <p>Ordered By: {ticket.EmployeeID || "N/A"}</p>
+                            </div>
 
-            {/* Actions */}
-            <div className="flex justify-evenly items-center mt-2">
-              {/* Receipt */}
-              <div
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleTicketClick(
-                    ticket.Cart,
-                    ticket.EmployeeID,
-                    ticket.PONumber,
-                    ticket.Date
-                  );
-                  setReceiptModal(true);
-                }}
-                className={`px-3 py-1 mx-2 rounded text-xs cursor-pointer shadow-md
+                            {/* AMOUNTS */}
+                            <div className="mt-3 flex justify-between items-center">
+
+                              {/* NET (Amount) */}
+                              <p className="text-xs font-medium opacity-90">
+                                Net Amount: KES {Number(ticket.NetAmount || 0).toLocaleString()}
+                              </p>
+
+                              {/* TOTAL 🔥 */}
+                              <p
+                                className={`text-sm font-bold px-3 py-1 rounded-lg shadow-md
                   ${theme === "Dark"
-                    ? "bg-blue-800 hover:bg-blue-600 text-white"
-                    : "bg-blue-600 hover:bg-blue-800 text-white"
-                  }`}
-              >
-                Receipt
-              </div>
+                                    ? "bg-green-800 text-green-200"
+                                    : "bg-green-100 text-green-700"
+                                  }`}
+                              >
+                             Total : KES {Number(ticket.Total || 0).toLocaleString()}
+                              </p>
+                            </div>
 
-              {/* Receive */}
-              {ticket.Approved !== "N/A" && ticket.Received === "N/A" && (
-                <div
-                  className={`px-3 py-1 rounded text-xs font-medium shadow-md
-                    ${theme === "Dark"
-                      ? "bg-green-700 hover:bg-green-600 text-white"
-                      : "bg-green-600 hover:bg-green-700 text-white"
-                    }`}
-                  onClick={() => {
-                    setOrderkey(ticket.id);
-                    setReceiveModal(true);
-                  }}
-                >
-                  Receive
-                </div>
-              )}
-            </div>
+                            {/* DATES */}
+                            <div className="mt-1 text-[10px] opacity-60 flex flex-col gap-[2px]">
+                              <span>Date Approved: {ticket.DateApproved || "N/A"}</span>
+                            </div>
 
-          </button>
+                            {/* STATUS */}
+                            <div className="flex gap-2 mt-2 text-[11px] flex-wrap">
+                              <span
+                                className={`px-2 py-[2px] rounded-full
+                  ${theme === "Dark"
+                                    ? "bg-purple-800 text-purple-200"
+                                    : "bg-purple-100 text-purple-700"
+                                  }`}
+                              >
+                                Approved: {ticket.Approved || "N/A"}
+                              </span>
+                            </div>
 
-        )) : (
-          <div className="text-center opacity-50 mt-6">
-            <FaReceipt className={`text-3xl mx-auto ${theme === "Dark" ? "text-white" : "text-black"}`} />
-            <p className="text-sm mt-2">No Purchase Orders</p>
-          </div>
-        )}
+                            {/* ACTIONS */}
+                            <div className="flex justify-evenly items-center mt-3">
 
-    </div>
-  </div>
-</aside>
+                              {/* Receipt */}
+                              <div
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleTicketClick(
+                                    ticket.Cart,
+                                    ticket.EmployeeID,
+                                    ticket.PONumber,
+                                    ticket.Date
+                                  );
+                                  setReceiptModal(true);
+                                }}
+                                className={`px-3 py-1 mx-2 rounded text-xs cursor-pointer shadow-md
+                  ${theme === "Dark"
+                                    ? "bg-blue-800 hover:bg-blue-600 text-white"
+                                    : "bg-blue-600 hover:bg-blue-800 text-white"
+                                  }`}
+                              >
+                                Receipt
+                              </div>
 
+                            </div>
+
+                          </button>
+
+                        )) : (
+                        <div className="text-center opacity-50 mt-6">
+                          <FaReceipt className={`text-3xl mx-auto ${theme === "Dark" ? "text-white" : "text-black"}`} />
+                          <p className="text-sm mt-2">No Purchase Orders</p>
+                        </div>
+                      )}
+
+                    </div>
+                  </div>
+                </aside>
 
                 {/* RIGHT COLUMN: Items Section */}
                 <section className="w-full sm:w-1/2   p-6 h-screen flex flex-col overflow-y-auto">
@@ -1544,22 +1629,20 @@ const Purchases = () => {
                 }`}>
 
                 {/* LEFT COLUMN: Orders */}
-                <aside className="border-r sm:w-1/2 shadow-2xl rounded-lg h-screen flex flex-col overflow-hidden">
-
+                <aside className="border-r sm:w-1/2 shadow-2xl rounded-xl h-screen flex flex-col overflow-hidden">
                   <div className="p-6 flex flex-col h-full">
 
                     {/* Header */}
-                    <div className="flex justify-between items-center mb-3">
+                    <div className="flex justify-between items-center mb-4">
                       <h3 className="text-sm sm:text-lg font-bold tracking-wide">
                         Invoice List
                       </h3>
-
                     </div>
 
                     {/* Orders List */}
-                    <div className="grid grid-cols-1 gap-2 overflow-y-auto pr-2">
+                    <div className="grid grid-cols-1 gap-3 overflow-y-auto pr-2">
 
-                      {invoice ? [...invoice]
+                      {invoice && invoice.length > 0 ? [...invoice]
                         .sort((a, b) => b.Date - a.Date)
                         .map((ticket, index) => (
 
@@ -1573,62 +1656,70 @@ const Purchases = () => {
                                 ticket.Date
                               )
                             }
-
-                            className={`p-4 rounded-xl flex flex-col text-left transition-all duration-200 shadow-lg hover:shadow-2xl
-  ${theme === "Dark"
-                                ? "bg-gray-900 border border-blue-800 hover:bg-blue-900/30"
-                                : "bg-white hover:bg-blue-50 border border-gray-200"
+                            className={`p-4 rounded-xl flex flex-col text-left transition-all duration-200 shadow-lg hover:shadow-2xl border
+              ${theme === "Dark"
+                                ? "bg-gray-900 border-blue-800 hover:bg-blue-900/30"
+                                : "bg-white border-gray-200 hover:bg-blue-50"
                               }`}
                           >
 
                             {/* HEADER */}
-                            <div className="flex justify-between items-center">
-
+                            <div className="flex justify-between items-center mb-1">
                               <p className="font-bold text-sm sm:text-base tracking-wide">
                                 INV #{ticket.CashSale}
                               </p>
-
                               <p className="text-[11px] opacity-60">
                                 {new Date(ticket.Date).toLocaleString("en-GB")}
                               </p>
-
                             </div>
 
-
                             {/* SUPPLIER */}
-                            <p className="text-xs opacity-80 mt-1">
-                              Supplier: {ticket.Supplier || "None"}
-                            </p>
-
-
-                            {/* ORDERED BY */}
                             <p className="text-xs opacity-80">
-                              Received By: {ticket.EmployeeID}
+                              Supplier: {ticket.Supplier || "N/A"}
                             </p>
 
-
-                            {/* NET AMOUNT */}
-                            <p className="text-xs font-semibold mt-1">
-                              Net: {ticket.NetAmount || 0}
+                            {/* ORDERED BY / RECEIVED BY */}
+                            <p className="text-xs opacity-80">
+                              Ordered By: {ticket.EmployeeID || "N/A"}
+                            </p>
+                            <p className="text-xs opacity-80">
+                              Received By: {ticket.ReceiveBy || "N/A"}
                             </p>
 
+                            {/* AMOUNTS */}
+                            <div className="mt-2 flex justify-between items-center">
+                              <p className="text-xs opacity-80">
+                                Net Amount: KES {Number(ticket.NetAmount || 0).toLocaleString()}
+                              </p>
+
+                              <p
+                                className={`text-sm font-bold px-3 py-1 rounded-lg shadow-md
+                  ${theme === "Dark"
+                                    ? "bg-green-800 text-green-200"
+                                    : "bg-green-100 text-green-700"
+                                  }`}
+                              >
+                                Total: KES {Number(ticket.Total || 0).toLocaleString()}
+                              </p>
+                            </div>
+
+                            {/* OPTIONAL: DATE APPROVED */}
+                            <p className="text-[10px] opacity-50 mt-1">
+                              Approved On: {ticket.DateApproved || "N/A"}
+                            </p>
 
                             {/* STATUS */}
                             <div className="flex gap-2 mt-2 text-[11px]">
-
                               <span
                                 className={`px-2 py-[2px] rounded-full
-      ${theme === "Dark"
+                  ${theme === "Dark"
                                     ? "bg-purple-800 text-purple-200"
                                     : "bg-purple-100 text-purple-700"
                                   }`}
                               >
                                 Approved: {ticket.Approved}
                               </span>
-
-
                             </div>
-
 
                             {/* ACTIONS */}
                             <div className="flex justify-evenly items-center mt-3">
@@ -1637,19 +1728,16 @@ const Purchases = () => {
                               <div
                                 onClick={(e) => {
                                   e.stopPropagation();
-
                                   handleTicketClick(
                                     ticket.Cart,
                                     ticket.EmployeeID,
                                     ticket.CashSale,
                                     ticket.Date
                                   );
-
                                   setReceiptModal(true);
                                 }}
-
                                 className={`px-3 py-1 mx-2 rounded text-xs cursor-pointer shadow-md
-      ${theme === "Dark"
+                  ${theme === "Dark"
                                     ? "bg-blue-800 hover:bg-blue-600 text-white"
                                     : "bg-blue-600 hover:bg-blue-800 text-white"
                                   }`}
@@ -1657,16 +1745,14 @@ const Purchases = () => {
                                 Receipt
                               </div>
 
-
                               {/* RECEIVE BUTTON */}
-                              {ticket.Approved !== "N/A" && ticket.Received === "N/A" && (
+                              {ticket.Approved !== "N/A" && (!ticket.ReceiveBy || ticket.ReceiveBy === "N/A") && (
                                 <div
                                   className={`px-3 py-1 rounded text-xs font-medium shadow-md
-        ${theme === "Dark"
+                    ${theme === "Dark"
                                       ? "bg-green-700 hover:bg-green-600 text-white"
                                       : "bg-green-600 hover:bg-green-700 text-white"
                                     }`}
-
                                   onClick={() => {
                                     setOrderkey(ticket.id);
                                     setReceiveModal(true);
@@ -1681,20 +1767,16 @@ const Purchases = () => {
                           </button>
 
                         )) : (
-
                         <div className="text-center opacity-50 mt-6">
                           <FaReceipt className={`text-3xl mx-auto ${theme === "Dark" ? "text-white" : "text-black"}`} />
-                          <p className="text-sm mt-2">No Orders</p>
+                          <p className="text-sm mt-2">No Invoices</p>
                         </div>
-
                       )}
 
                     </div>
 
                   </div>
-
                 </aside>
-
 
                 {/* RIGHT COLUMN: Items Section */}
                 <section className="w-full sm:w-1/2   p-6 h-screen flex flex-col overflow-y-auto">
@@ -1770,24 +1852,23 @@ const Purchases = () => {
                 : "bg-gray-100 text-black rounded-lg"
                 }`}>
 
-                {/* LEFT COLUMN: Orders */}
-                <aside className="border-r sm:w-1/2 shadow-2xl rounded-lg h-screen flex flex-col overflow-hidden">
 
+                {/* LEFT COLUMN: GRN Notes */}
+                <aside className="border-r sm:w-1/2 shadow-2xl rounded-lg h-screen flex flex-col overflow-hidden">
                   <div className="p-6 flex flex-col h-full">
 
                     {/* Header */}
                     <div className="flex justify-between items-center mb-3">
                       <h3 className="text-sm sm:text-lg font-bold tracking-wide">
-                        Notes
+                        GRN Notes
                       </h3>
-
                     </div>
 
-                    {/* Orders List */}
-                    <div className="grid grid-cols-1 gap-2 overflow-y-auto pr-2">
+                    {/* Notes List */}
+                    <div className="grid grid-cols-1 gap-3 overflow-y-auto pr-2">
 
                       {notes ? [...notes]
-                        .sort((a, b) => b.Date - a.Date)
+                        .sort((a, b) => b.DateCreated - a.DateCreated)
                         .map((ticket, index) => (
 
                           <button
@@ -1796,80 +1877,102 @@ const Purchases = () => {
                               handleTicketClick(
                                 ticket.Cart,
                                 ticket.EmployeeID,
-                                ticket.CashSale,
-                                ticket.Date
+                                ticket.GRNNumber,
+                                ticket.DateCreated
                               )
                             }
-
-                            className={`p-4 rounded-xl flex flex-col text-left transition-all duration-200 shadow-lg hover:shadow-2xl
-            ${theme === "Dark"
-                                ? "bg-gray-900 border border-blue-800 hover:bg-blue-900/30"
-                                : "bg-white hover:bg-blue-50 border border-gray-200"
+                            className={`p-4 rounded-xl flex flex-col text-left transition-all duration-200 shadow-lg hover:shadow-2xl border
+              ${theme === "Dark"
+                                ? "bg-gray-900 border-blue-800 hover:bg-blue-900/30"
+                                : "bg-white border-gray-200 hover:bg-blue-50"
                               }`}
                           >
 
-                            {/* Order ID */}
-                            <div className="flex justify-between items-center">
-
+                            {/* HEADER */}
+                            <div className="flex justify-between items-center mb-1">
                               <p className="font-bold text-sm sm:text-base tracking-wide">
-                                GND #{ticket.CashSale}
+                                GRN #{ticket.GRNNumber}
                               </p>
-
                               <p className="text-[11px] opacity-60">
-                                {new Date(ticket.Date).toLocaleString("en-GB")}
+                                {new Date(ticket.DateCreated).toLocaleString("en-GB")}
                               </p>
-
                             </div>
 
-                            {/* Ordered By */}
-                            <p className="text-xs opacity-80 mt-1">
-                              Received By: {ticket.EmployeeID}
+                            {/* SUPPLIER / AP INVOICE */}
+                            <p className="text-xs opacity-80">
+                              Supplier: {ticket.Supplier || "N/A"}
+                            </p>
+                            <p className="text-xs opacity-80">
+                              A/P Invoice: {ticket.APInvoice || "N/A"}
                             </p>
 
-                            {/* Status Section */}
-                            <div className="flex gap-3 mt-3 text-[11px]">
+                            {/* EMPLOYEE */}
+                            <p className="text-xs opacity-80">
+                              Received By: {ticket.EmployeeID || "N/A"}
+                            </p>
 
+
+                            {/* AMOUNTS */}
+                            <div className="mt-2 flex justify-between items-center">
+                              <p className="text-xs opacity-80">
+                                Net Amount: KES {Number(ticket.NetAmount || 0).toLocaleString()}
+                              </p>
+                              <p
+                                className={`text-sm font-bold px-3 py-1 rounded-lg shadow-md
+                  ${theme === "Dark"
+                                    ? "bg-green-800 text-green-200"
+                                    : "bg-green-100 text-green-700"
+                                  }`}
+                              >
+                                Total: KES {Number(ticket.Total || 0).toLocaleString()}
+                              </p>
+                            </div>
+
+                            {/* DATES */}
+                            <div className="mt-1 text-[10px] opacity-60 flex flex-col gap-[2px]">
+                              <span>Approved On: {ticket.DateApproved || "N/A"}</span>
+                              <span>Received On: {ticket.ReceivedDate || "N/A"}</span>
+                            </div>
+
+                            {/* STATUS */}
+                            <div className="flex gap-2 mt-2 text-[11px] flex-wrap">
                               <span
                                 className={`px-2 py-[2px] rounded-full
-                ${theme === "Dark"
+                  ${theme === "Dark"
                                     ? "bg-purple-800 text-purple-200"
                                     : "bg-purple-100 text-purple-700"
                                   }`}
                               >
                                 Approved: {ticket.Approved}
                               </span>
-
                               <span
                                 className={`px-2 py-[2px] rounded-full
-                ${theme === "Dark"
+                  ${theme === "Dark"
                                     ? "bg-green-800 text-green-200"
                                     : "bg-green-100 text-green-700"
                                   }`}
                               >
-                                Received: {ticket.Received}
+                                Received: {ticket.ReceivedDate ? "Yes" : "N/A"}
                               </span>
-
                             </div>
 
-                            {/* Actions */}
-                            <div className="flex justify-evenly items-center mt-2">
+                            {/* ACTIONS */}
+                            <div className="flex justify-evenly items-center mt-3">
 
                               {/* Receipt */}
                               <div
                                 onClick={(e) => {
                                   e.stopPropagation();
-
                                   handleTicketClick(
                                     ticket.Cart,
                                     ticket.EmployeeID,
-                                    ticket.CashSale,
-                                    ticket.Date
+                                    ticket.GRNNumber,
+                                    ticket.DateCreated
                                   );
-
                                   setReceiptModal(true);
                                 }}
                                 className={`px-3 py-1 mx-2 rounded text-xs cursor-pointer shadow-md
-                ${theme === "Dark"
+                  ${theme === "Dark"
                                     ? "bg-blue-800 hover:bg-blue-600 text-white"
                                     : "bg-blue-600 hover:bg-blue-800 text-white"
                                   }`}
@@ -1877,46 +1980,37 @@ const Purchases = () => {
                                 Receipt
                               </div>
 
-
-                              {/* Receive */}
-
-                              {ticket.Approved !== "N/A" && ticket.Received === "N/A" && (
+                              {/* RECEIVE BUTTON */}
+                              {ticket.Approved !== "N/A" && !ticket.ReceivedDate && (
                                 <div
                                   className={`px-3 py-1 rounded text-xs font-medium shadow-md
-                ${theme === "Dark"
+                    ${theme === "Dark"
                                       ? "bg-green-700 hover:bg-green-600 text-white"
                                       : "bg-green-600 hover:bg-green-700 text-white"
                                     }`}
-
                                   onClick={() => {
                                     setOrderkey(ticket.id);
-                                    setReceiveModal(true)
-                                  }
-                                  }
+                                    setReceiveModal(true);
+                                  }}
                                 >
                                   Receive
                                 </div>
                               )}
+
                             </div>
 
                           </button>
 
                         )) : (
-
                         <div className="text-center opacity-50 mt-6">
                           <FaReceipt className={`text-3xl mx-auto ${theme === "Dark" ? "text-white" : "text-black"}`} />
-                          <p className="text-sm mt-2">No Orders</p>
+                          <p className="text-sm mt-2">No GRNs</p>
                         </div>
-
                       )}
 
                     </div>
-
                   </div>
-
                 </aside>
-
-
                 {/* RIGHT COLUMN: Items Section */}
                 <section className="w-full sm:w-1/2   p-6 h-screen flex flex-col overflow-y-auto">
                   <div className="flex justify-between items-center mb-6">
@@ -2385,6 +2479,16 @@ const Purchases = () => {
               />
             </div>
 
+            {/* ✅ TOTAL (AUTO CALCULATED) */}
+            <div className="mt-3 font-bold text-md sm:text-lg">
+               Total: Ksh{" "}
+              {cartTotal.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+
+            </div>
+
 
 
             {/* BUTTONS */}
@@ -2468,8 +2572,20 @@ const Purchases = () => {
                 onChange={(e) => setExpectedDelivery(e.target.value)}
                 className="w-full mt-1 p-2 rounded border text-sm"
               />
+
+
             </div>
 
+
+            {/* ✅ TOTAL (AUTO CALCULATED) */}
+            <div className="mt-3 font-bold text-md sm:text-lg">
+              Total: Ksh{" "}
+              {cartTotal.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+
+            </div>
 
 
             {/* BUTTONS */}
@@ -2535,15 +2651,15 @@ const Purchases = () => {
               </select>
             </div>
 
-            {/* GRN NUMBER */}
+            {/* A/P INVOICE */}
             <div className="mt-3">
-              <label className="text-xs font-semibold">GRN Number</label>
+              <label className="text-xs font-semibold">A/P Invoice</label>
               <input
                 type="text"
-                value={grnNumber}
-                onChange={(e) => setGrnNumber(e.target.value)}
+                value={apInvoice}
+                onChange={(e) => setApInvoice(e.target.value)}
                 className="w-full mt-1 p-2 rounded border text-sm"
-                placeholder="Enter GRN Number"
+                placeholder="Enter Invoice Number"
               />
             </div>
 
@@ -2558,38 +2674,35 @@ const Purchases = () => {
               />
             </div>
 
-            {/* CONDITION */}
-            <div className="mt-3">
-              <label className="text-xs font-semibold">Condition</label>
-              <select
-                value={condition}
-                onChange={(e) => setCondition(e.target.value)}
-                className="w-full mt-1 p-2 rounded border text-sm"
-              >
-                <option value="Good">Good</option>
-                <option value="Damaged">Damaged</option>
-                <option value="Partial">Partial</option>
-              </select>
+
+            {/* ✅ TOTAL (AUTO CALCULATED) */}
+            <div className="mt-3 font-bold text-md sm:text-lg">
+             Total: Ksh{" "}
+              {cartTotal.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+
             </div>
 
             {/* BUTTONS */}
             <div className="flex flex-row justify-evenly mt-5">
               <button
                 className={`text-white px-4 py-2 rounded text-xs sm:text-base
-            ${theme === "Dark"
+          ${theme === "Dark"
                     ? "bg-green-800 hover:bg-green-600"
                     : "bg-green-600 hover:bg-green-800"}`}
-                onClick={handleReceivedGoodsSend}
+                onClick={() => { handleNotes(), setTicketModal(false) }}
               >
                 Submit
               </button>
 
               <button
                 className={`text-white px-4 py-2 rounded text-xs sm:text-base
-            ${theme === "Dark"
+          ${theme === "Dark"
                     ? "bg-red-800 hover:bg-red-600"
                     : "bg-red-600 hover:bg-red-800"}`}
-                onClick={sendModalFun}
+                onClick={() => { setTicketModal(false) }}
               >
                 Cancel
               </button>
@@ -2597,7 +2710,6 @@ const Purchases = () => {
           </div>
         </div>
       )}
-
 
 
       {/* Auto-Close Modals */}

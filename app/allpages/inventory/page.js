@@ -1179,16 +1179,6 @@ const Inventory = () => {
                                 )}
                             </div>
 
-                            <button
-                                className={`text-xs sm:text-sm px-4 sm:py-2 py-1 sm:mx-10 rounded-lg ${theme === "Dark"
-                                    ? "text-white bg-blue-800 hover:bg-blue-600"
-                                    : "bg-blue-600 text-white hover:bg-blue-800"
-                                    }`}
-                                onClick={() => setOrdersModal(true)}
-                            >
-                                Manage Orders
-                            </button>
-
 
                         </div>
 

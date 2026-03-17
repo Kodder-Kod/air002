@@ -522,28 +522,20 @@ const Settings = () => {
 
     const rolePages = {
         Admin: [
-            "Bar & Restaurant", "Accommodation", "Kitchen", "Store",
-            "Receipts", "Debt", "Expenses", "Reports",
+            "Store", "Purchases",
             "Suppliers", "Settings",
         ],
         Manager: [
-            "Accommodation", "Store", "Receipts", "Debt", "Expenses", "Reports", "Suppliers", "Profile"
+            "Purchases", "Store", "Suppliers", "Profile"
         ],
-        Cashier: [
-            "Bar & Restaurant", "Receipts", "Debt", "Profile"
-        ],
-        Accommodation: [
-            "Accommodation", "Receipts", "Profile"
+
+        Purchases: [
+            "Purchases", "Suppliers", "Profile"
         ],
         Store: [
-            "Store", "Suppliers", "Profile"
-        ],
-        Kitchen: [
-            "Kitchen", "Profile"
-        ],
-
+            "Store", "Profile"
+        ]
     };
-
 
     const [showPassword, setShowPassword] = useState(false);
 

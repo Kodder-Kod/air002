@@ -323,7 +323,7 @@ const Header = () => {
                             id: key,
                         }));
 
-                        useUserNotes.State({ userNotes: newPosts })
+                        useUserNotes.setState({ userNotes: newPosts })
                         useUserNotesData.setState({ userNotesData: data })
                         useUserNotesTotal.setState({ userNotesTotal: total.length })
 
